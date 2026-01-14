@@ -1,5 +1,5 @@
 
-
+import os
 import mysql.connector
 import openai
 from .gpt import GPT,Example
@@ -54,7 +54,8 @@ def regionalTable(full_message,broadway_show,city):
         return format_reply
     
 ###########openai function###########
-openai.api_key = "YOUR_OPENAI_APIKEY"
+# Load OpenAI API key from environment variable `OPENAI_API_KEY`
+openai.api_key = os.environ.get("OPENAI_API_KEY")
 
 
 
@@ -84,9 +85,11 @@ def location_coder(city):
 # connects database and run the query to fetch data
 def querySearcher(query):
     dydb = mysql.connector.connect(
-            user = "USERNAME",
-            password = "PASSWORD",
-            database="DATABASE_NAME"
+            user=os.environ.get("DB_USER"),
+            password=os.environ.get("DB_PASSWORD"),
+            database=os.environ.get("DB_NAME"),
+            host=os.environ.get("DB_HOST", "localhost"),
+            port=int(os.environ.get("DB_PORT", "3306"))
         )     
     cursor = dydb.cursor()
     cursor.execute(query)
